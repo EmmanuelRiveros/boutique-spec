@@ -46,15 +46,16 @@ model Product {
 }
 
 model Variant {
-  id        Int        @id @default(autoincrement())
-  productId Int
-  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
-  size      Size
-  color     String
-  colorKey  String
-  sku       String     @unique
-  stock     Int        @default(0)
-  cartItems CartItem[]
+  id         Int         @id @default(autoincrement())
+  productId  Int
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size       Size
+  color      String
+  colorKey   String
+  sku        String      @unique
+  stock      Int         @default(0)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
 
   @@unique([productId, size, colorKey])
   @@index([colorKey])
@@ -90,5 +91,54 @@ model CartItem {
   createdAt DateTime @default(now())
 
   @@unique([cartId, variantId])
+  @@index([variantId])
+}
+
+// --- Pedidos: Order, OrderItem (cambio OpenSpec: checkout-pedidos) ---
+
+enum OrderStatus {
+  PENDIENTE
+  PAGADO
+  ENVIADO
+  ENTREGADO
+  CANCELADO
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  publicId      String      @unique
+  status        OrderStatus @default(PENDIENTE)
+  customerName  String
+  email         String
+  phone         String
+  street        String
+  city          String
+  state         String
+  postalCode    String
+  subtotalCents Int
+  totalCents    Int
+  paidAt        DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
+
+  @@index([status])
+}
+
+model OrderItem {
+  id             Int      @id @default(autoincrement())
+  orderId        Int
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId      Int?
+  variant        Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  sku            String
+  productName    String
+  size           String
+  color          String
+  unitPriceCents Int
+  quantity       Int
+  lineTotalCents Int
+
+  @@index([orderId])
   @@index([variantId])
 }

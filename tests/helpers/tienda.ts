@@ -27,3 +27,14 @@ export async function crearVariante(opts: { priceCents?: number; stock?: number;
   });
   return variant.id;
 }
+
+/** Datos de envío válidos para pruebas de checkout. */
+export const ENVIO = {
+  customerName: "Ana López",
+  email: "ana@correo.mx",
+  phone: "5512345678",
+  street: "Av. Juárez 10",
+  city: "Puebla",
+  state: "Puebla",
+  postalCode: "72000",
+};
