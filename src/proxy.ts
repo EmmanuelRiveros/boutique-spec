@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { isVisibleProductSlug } from "@/lib/catalogo/consultas";
+import { ADMIN_COOKIE, isValidAdminSession } from "@/lib/admin/sesion";
 
 // Con Cache Components, notFound() en el detalle llega después del armazón y la
 // respuesta queda en 200. Aquí se revisa el slug antes de renderizar. Si el
@@ -11,9 +12,18 @@ import { isVisibleProductSlug } from "@/lib/catalogo/consultas";
 const RUTA_INEXISTENTE = "/__producto-no-encontrado__";
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Panel de administración (cambio panel-admin): sin sesión válida, al login.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (pathname === "/admin/login") return NextResponse.next();
+    if (isValidAdminSession(request.cookies.get(ADMIN_COOKIE)?.value)) return NextResponse.next();
+    return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
+
   let slug: string | null;
   try {
-    slug = decodeURIComponent(request.nextUrl.pathname.split("/")[2] ?? "");
+    slug = decodeURIComponent(pathname.split("/")[2] ?? "");
   } catch {
     slug = null; // URL mal formada (p. ej. "%E0"): se trata como inexistente.
   }
@@ -22,5 +32,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/productos/:slug",
+  matcher: ["/productos/:slug", "/admin", "/admin/:path*"],
 };
