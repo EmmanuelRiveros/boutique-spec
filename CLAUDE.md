@@ -24,7 +24,7 @@ El contexto del dominio, convenciones y reglas de las specs están en `openspec/
 - [ ] **Fase 1 — Cambios con OpenSpec** (en este orden):
   1. [x] `catalogo-productos` — productos, categorías, variantes (talla + color, SKU), filtros. Archivado en `openspec/changes/archive/2026-11-23-catalogo-productos/`; spec viva en `openspec/specs/catalogo-productos/`.
   2. [x] `inventario` — stock por variante; no vender sin stock. Archivado en `openspec/changes/archive/2026-12-02-inventario/`; spec viva en `openspec/specs/inventario/` (agrega `Variant.stock`, MODIFIED del catálogo).
-  3. `carrito` — agregar/quitar, cantidades, validar stock
+  3. [x] `carrito` — agregar/quitar, cantidades, validar stock. Archivado en `openspec/changes/archive/2026-12-02-carrito/`.
   4. `checkout-pedidos` — datos de envío, pago simulado, estados del pedido
   5. `panel-admin` — CRUD de productos y cambio de estado de pedidos
   6. `descuentos` — cupones/rebajas; **modifica** la spec de checkout ya archivada (sección MODIFIED). Es el cambio clave para la demo porque muestra cómo evolucionan las specs.
