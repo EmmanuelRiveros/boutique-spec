@@ -77,6 +77,8 @@ export type ProductDetail = {
   images: string[];
   sizes: Size[];
   colors: string[];
+  /** Variantes ordenadas por talla y color, con sus existencias (para elegir qué agregar al carrito). */
+  variants: { id: number; size: Size; color: string; stock: number }[];
 };
 
 /** true si el slug es de un producto visible (existe y tiene variantes). Usada por el Proxy. */
@@ -95,7 +97,10 @@ export async function getProductBySlug(db: CatalogDb, slug: string): Promise<Pro
     include: {
       category: { select: { name: true, slug: true } },
       images: { orderBy: { position: "asc" }, select: { url: true } },
-      variants: { orderBy: { id: "asc" }, select: { size: true, color: true, colorKey: true } },
+      variants: {
+        orderBy: { id: "asc" },
+        select: { id: true, size: true, color: true, colorKey: true, stock: true },
+      },
     },
   });
   if (!p || p.variants.length === 0) return null;
@@ -113,5 +118,8 @@ export async function getProductBySlug(db: CatalogDb, slug: string): Promise<Pro
     images: p.images.map((i) => i.url),
     sizes: sortSizes(p.variants.map((v) => v.size)),
     colors: [...colors.values()].sort((a, b) => a.localeCompare(b, "es")),
+    variants: p.variants
+      .map(({ id, size, color, stock }) => ({ id, size, color, stock }))
+      .sort((a, b) => SIZES.indexOf(a.size) - SIZES.indexOf(b.size) || a.color.localeCompare(b.color, "es")),
   };
 }

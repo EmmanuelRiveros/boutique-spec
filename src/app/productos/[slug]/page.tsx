@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatPrice } from "@/lib/catalogo";
+import { AgregarAlCarrito } from "@/components/agregar-al-carrito";
 import { getCachedProduct, getCachedProductSlugs } from "@/lib/catalogo/cache";
 
 export async function generateStaticParams() {
@@ -72,6 +73,7 @@ export default async function ProductoPage({ params }: PageProps<"/productos/[sl
               ))}
             </ul>
           </section>
+          <AgregarAlCarrito variants={product.variants} />
         </div>
       </div>
     </main>
