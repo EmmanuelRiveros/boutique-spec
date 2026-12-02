@@ -51,9 +51,10 @@ async function Checkout() {
           ))}
         </ul>
         <p className="flex justify-between border-t border-neutral-200 pt-3 font-medium">
-          <span>Total</span>
+          <span>Subtotal</span>
           <span>{formatPrice(summary.subtotalCents)}</span>
         </p>
+        <p className="text-xs text-neutral-500">Si tienes un cupón, el descuento se aplica al confirmar.</p>
         <Link href="/carrito" className="text-sm underline">
           Editar carrito
         </Link>

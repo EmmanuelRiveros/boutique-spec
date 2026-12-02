@@ -117,6 +117,8 @@ model Order {
   postalCode    String
   subtotalCents Int
   totalCents    Int
+  couponCode    String?
+  discountCents Int         @default(0)
   paidAt        DateTime?
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
@@ -141,4 +143,21 @@ model OrderItem {
 
   @@index([orderId])
   @@index([variantId])
+}
+
+enum CouponType {
+  PORCENTAJE
+  MONTO_FIJO
+}
+
+/// Cupón de descuento. `value` es el porcentaje (1–100) o el monto fijo en centavos.
+model Coupon {
+  id               Int        @id @default(autoincrement())
+  code             String     @unique
+  type             CouponType
+  value            Int
+  active           Boolean    @default(true)
+  expiresAt        DateTime?
+  minSubtotalCents Int        @default(0)
+  createdAt        DateTime   @default(now())
 }

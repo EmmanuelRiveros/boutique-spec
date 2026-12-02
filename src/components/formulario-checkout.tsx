@@ -46,6 +46,24 @@ export function FormularioCheckout({ fields, children }: { fields: Field[]; chil
           );
         })}
       </fieldset>
+      <label className="block text-sm">
+        <span className="mb-1 block font-medium">Cupón (opcional)</span>
+        <input
+          name="coupon"
+          type="text"
+          autoComplete="off"
+          placeholder="BIENVENIDA10"
+          defaultValue={state.values?.coupon}
+          aria-invalid={state.fieldErrors?.coupon ? true : undefined}
+          aria-describedby={state.fieldErrors?.coupon ? "coupon-error" : undefined}
+          className={`${input} uppercase sm:max-w-xs`}
+        />
+        {state.fieldErrors?.coupon && (
+          <span id="coupon-error" className="mt-1 block text-red-700">
+            {state.fieldErrors.coupon}
+          </span>
+        )}
+      </label>
       {children}
       {state.error && (
         <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">

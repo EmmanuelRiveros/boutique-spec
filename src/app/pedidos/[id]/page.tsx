@@ -67,6 +67,12 @@ async function Pedido({ params }: { params: PageProps<"/pedidos/[id]">["params"]
               <span>{formatPrice(order.subtotalCents)}</span>
             </p>
           )}
+          {order.discountCents > 0 && (
+            <p className="flex justify-between text-green-800">
+              <span>Descuento ({order.couponCode})</span>
+              <span>−{formatPrice(order.discountCents)}</span>
+            </p>
+          )}
           <p className="flex justify-between text-base font-medium">
             <span>Total</span>
             <span>{formatPrice(order.totalCents)}</span>

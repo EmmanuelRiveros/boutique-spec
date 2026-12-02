@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db, resetDb } from "../helpers/db";
 import { ENVIO, crearVariante } from "../helpers/tienda";
 import { addToCart, getOrCreateCart } from "@/lib/carrito";
+import { seedCoupons } from "@/lib/descuentos";
 import {
   OrderError,
   changeOrderStatus,
@@ -81,10 +82,35 @@ describe("Requirement: Crear pedido desde el carrito", () => {
     expect(guardado!.status).toBe("PENDIENTE");
     expect(guardado!.items).toHaveLength(2);
     expect(guardado!.subtotalCents).toBe(159900);
+    expect(guardado!.discountCents).toBe(0);
+    expect(guardado!.couponCode).toBeNull();
     expect(guardado!.totalCents).toBe(159900);
     expect(await stock(a)).toBe(3);
     expect(await stock(b)).toBe(0);
     expect(await lineas(cart.id)).toBe(0);
+  });
+
+  it("Scenario: Pedido con cupón", async () => {
+    await seedCoupons(db);
+    const a = await crearVariante({ stock: 5, priceCents: 45000 });
+    const b = await crearVariante({ stock: 1, priceCents: 69900 });
+    const cart = await getOrCreateCart(db);
+    await addToCart(db, cart.id, a, 2);
+    await addToCart(db, cart.id, b, 1);
+
+    const order = await placeOrder(db, cart.id, ENVIO, " bienvenida10 ");
+    expect(order).toMatchObject({ subtotalCents: 159900, couponCode: "BIENVENIDA10", discountCents: 15990, totalCents: 143910 });
+  });
+
+  it("Scenario: Cupón no aplicable no crea pedido", async () => {
+    await seedCoupons(db);
+    const { cartId, variantId } = await carritoCon(1);
+    const e = await esperaError(placeOrder(db, cartId, ENVIO, "VERANO2025"), "CUPON_INVALIDO");
+    expect(e.message).toContain("venció");
+    expect(e.fieldErrors).toHaveProperty("coupon");
+    expect(await db.order.count()).toBe(0);
+    expect(await stock(variantId)).toBe(5);
+    expect(await lineas(cartId)).toBe(1);
   });
 
   it("Scenario: Carrito vacío", async () => {
@@ -195,7 +221,7 @@ describe("Requirement: Consulta del pedido", () => {
     const { cartId } = await carritoCon(2, { priceCents: 45000 });
     const order = await placeOrder(db, cartId, ENVIO);
     const r = await getOrderByPublicId(db, order.publicId);
-    expect(r).toMatchObject({ ...ENVIO, status: "PENDIENTE", totalCents: 90000 });
+    expect(r).toMatchObject({ ...ENVIO, status: "PENDIENTE", subtotalCents: 90000, discountCents: 0, totalCents: 90000 });
     expect(r!.items).toHaveLength(1);
     expect(order.publicId).toMatch(/^[0-9a-f-]{36}$/);
   });

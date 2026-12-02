@@ -17,13 +17,14 @@ export type CheckoutState = {
 export async function placeOrderAction(_prev: CheckoutState, formData: FormData): Promise<CheckoutState> {
   const values: Record<string, string> = {};
   for (const { name } of SHIPPING_FIELDS) values[name] = String(formData.get(name) ?? "");
+  values.coupon = String(formData.get("coupon") ?? "").trim();
 
   const cart = await findCartByToken(db, (await cookies()).get(CART_COOKIE)?.value);
   if (!cart) return { error: "Tu carrito está vacío.", values };
 
   let publicId: string;
   try {
-    const order = await placeOrder(db, cart.id, values);
+    const order = await placeOrder(db, cart.id, values, values.coupon);
     publicId = order.publicId;
   } catch (e) {
     if (e instanceof OrderError) return { error: e.message, fieldErrors: e.fieldErrors, values };

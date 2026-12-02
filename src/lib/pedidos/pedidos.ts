@@ -3,6 +3,7 @@ import type { OrderStatus, PrismaClient } from "@/generated/prisma/client";
 import { OrderError } from "./errors";
 import { validateShipping, type ShippingField } from "./envio";
 import { STATUS_LABEL, canTransition } from "./estados";
+import { DiscountError, normalizeCouponCode, validateCoupon } from "@/lib/descuentos";
 
 /** Los pedidos necesitan transacciones: reciben el cliente completo. */
 export type OrdersDb = PrismaClient;
@@ -12,9 +13,14 @@ export const DECLINED_CARD = "4000000000000002";
 
 /**
  * Crea el pedido desde el carrito en una transacción: descuenta stock (condicional, nunca negativo),
- * guarda la copia de cada línea y vacía el carrito. Si algo falla, no cambia nada.
+ * valida el cupón opcional, guarda la copia de cada línea y vacía el carrito. Si algo falla, no cambia nada.
  */
-export async function placeOrder(db: OrdersDb, cartId: number, shippingInput: Partial<Record<ShippingField, unknown>>) {
+export async function placeOrder(
+  db: OrdersDb,
+  cartId: number,
+  shippingInput: Partial<Record<ShippingField, unknown>>,
+  couponCode?: string | null,
+) {
   const shipping = validateShipping(shippingInput);
   if (!shipping.ok) {
     throw new OrderError("DATOS_INVALIDOS", "Revisa los datos de envío.", shipping.errors);
@@ -32,6 +38,18 @@ export async function placeOrder(db: OrdersDb, cartId: number, shippingInput: Pa
       },
     });
     if (items.length === 0) throw new OrderError("CARRITO_VACIO", "Tu carrito está vacío.");
+
+    // El cupón se valida antes de tocar existencias.
+    const subtotalCents = items.reduce((n, i) => n + i.variant.product.priceCents * i.quantity, 0);
+    let coupon: { code: string; discountCents: number } | null = null;
+    if (normalizeCouponCode(couponCode)) {
+      try {
+        coupon = await validateCoupon(tx, couponCode, subtotalCents);
+      } catch (e) {
+        if (e instanceof DiscountError) throw new OrderError("CUPON_INVALIDO", e.message, { coupon: e.message });
+        throw e;
+      }
+    }
 
     for (const { quantity, variant } of items) {
       const { count } = await tx.variant.updateMany({
@@ -56,14 +74,15 @@ export async function placeOrder(db: OrdersDb, cartId: number, shippingInput: Pa
       quantity,
       lineTotalCents: v.product.priceCents * quantity,
     }));
-    const subtotalCents = lines.reduce((n, l) => n + l.lineTotalCents, 0);
 
     const order = await tx.order.create({
       data: {
         publicId: randomUUID(),
         ...shipping.data,
         subtotalCents,
-        totalCents: subtotalCents,
+        couponCode: coupon?.code ?? null,
+        discountCents: coupon?.discountCents ?? 0,
+        totalCents: subtotalCents - (coupon?.discountCents ?? 0),
         items: { create: lines },
       },
     });

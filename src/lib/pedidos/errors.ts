@@ -4,7 +4,8 @@ export type OrderErrorCode =
   | "STOCK_INSUFICIENTE"
   | "PAGO_RECHAZADO"
   | "TRANSICION_INVALIDA"
-  | "PEDIDO_INEXISTENTE";
+  | "PEDIDO_INEXISTENTE"
+  | "CUPON_INVALIDO";
 
 /** Error de checkout/pedidos con mensaje en español; `fieldErrors` trae los errores por campo. */
 export class OrderError extends Error {

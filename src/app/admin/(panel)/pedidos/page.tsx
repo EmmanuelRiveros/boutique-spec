@@ -56,6 +56,7 @@ async function Pedidos({ searchParams }: { searchParams: PageProps<"/admin/pedid
                 </p>
                 <p>
                   <span className="mr-3 rounded bg-neutral-100 px-2 py-0.5 text-neutral-800">{STATUS_LABEL[o.status]}</span>
+                  {o.couponCode && <span className="mr-2 text-green-800">cupón {o.couponCode}</span>}
                   <strong>{formatPrice(o.totalCents)}</strong>
                 </p>
               </div>
