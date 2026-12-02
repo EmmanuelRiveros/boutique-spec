@@ -13,5 +13,7 @@ export default defineConfig({
     env: { DATABASE_URL: "file:./test.db" },
     // Los archivos comparten test.db: se ejecutan uno tras otro.
     fileParallelism: false,
+    // El seed hace muchas escrituras secuenciales; en discos lentos supera los 5 s por omisión.
+    testTimeout: 30_000,
   },
 });

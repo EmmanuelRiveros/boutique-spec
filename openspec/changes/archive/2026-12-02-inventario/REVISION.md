@@ -20,3 +20,9 @@ Esta carpeta contiene una propuesta para revisión. Todavía no incluye implemen
 ## Alcance de esta revisión
 
 Revisar `proposal.md`, `design.md`, `tasks.md` y ambas especificaciones en `specs/`. No ejecutar migraciones ni modificar código hasta que el equipo apruebe la propuesta.
+
+## Resultado de la revisión (2026-12-02)
+
+**Aprobada** por el equipo sin cambios: las cuatro dudas anteriores se aceptan tal como están en la propuesta
+(funciones de aumento/disminución/establecimiento suficientes; cantidades del seed definidas en `src/lib/catalogo/seed.ts`;
+el descuento de stock se conecta al checkout, no al carrito; sin historial ni alertas en esta etapa).
