@@ -26,7 +26,7 @@ El contexto del dominio, convenciones y reglas de las specs están en `openspec/
   2. [x] `inventario` — stock por variante; no vender sin stock. Archivado en `openspec/changes/archive/2026-12-02-inventario/`; spec viva en `openspec/specs/inventario/` (agrega `Variant.stock`, MODIFIED del catálogo).
   3. [x] `carrito` — agregar/quitar, cantidades, validar stock. Archivado en `openspec/changes/archive/2026-12-02-carrito/`.
   4. [x] `checkout-pedidos` — datos de envío, pago simulado, estados del pedido. Archivado en `openspec/changes/archive/2026-12-02-checkout-pedidos/`.
-  5. `panel-admin` — CRUD de productos y cambio de estado de pedidos
+  5. [x] `panel-admin` — CRUD de productos y cambio de estado de pedidos. Archivado en `openspec/changes/archive/2026-12-02-panel-admin/`. Contraseña en `ADMIN_PASSWORD`.
   6. `descuentos` — cupones/rebajas; **modifica** la spec de checkout ya archivada (sección MODIFIED). Es el cambio clave para la demo porque muestra cómo evolucionan las specs.
 - [ ] **Fase 2 — Cierre**: pruebas Vitest ligadas a escenarios WHEN/THEN; README de evidencia (specs vivas, carpeta archive, historial git).
 - [ ] **Fase 3 — Despliegue** (solo el día de entrega): Vercel + Turso.
