@@ -21,14 +21,14 @@ El contexto del dominio, convenciones y reglas de las specs están en `openspec/
 ## Estado actual
 
 - [x] **Fase 0 — Preparación**: Next.js 16 + TS + Tailwind 4, Prisma 7.10.1 con `@prisma/adapter-libsql`, Vitest, OpenSpec 2.x inicializado (specs en español).
-- [ ] **Fase 1 — Cambios con OpenSpec** (en este orden):
+- [x] **Fase 1 — Cambios con OpenSpec** (en este orden):
   1. [x] `catalogo-productos` — productos, categorías, variantes (talla + color, SKU), filtros. Archivado en `openspec/changes/archive/2026-11-23-catalogo-productos/`; spec viva en `openspec/specs/catalogo-productos/`.
   2. [x] `inventario` — stock por variante; no vender sin stock. Archivado en `openspec/changes/archive/2026-12-02-inventario/`; spec viva en `openspec/specs/inventario/` (agrega `Variant.stock`, MODIFIED del catálogo).
   3. [x] `carrito` — agregar/quitar, cantidades, validar stock. Archivado en `openspec/changes/archive/2026-12-02-carrito/`.
   4. [x] `checkout-pedidos` — datos de envío, pago simulado, estados del pedido. Archivado en `openspec/changes/archive/2026-12-02-checkout-pedidos/`.
   5. [x] `panel-admin` — CRUD de productos y cambio de estado de pedidos. Archivado en `openspec/changes/archive/2026-12-02-panel-admin/`. Contraseña en `ADMIN_PASSWORD`.
-  6. `descuentos` — cupones/rebajas; **modifica** la spec de checkout ya archivada (sección MODIFIED). Es el cambio clave para la demo porque muestra cómo evolucionan las specs.
-- [ ] **Fase 2 — Cierre**: pruebas Vitest ligadas a escenarios WHEN/THEN; README de evidencia (specs vivas, carpeta archive, historial git).
+  6. [x] `descuentos` — cupones; **modifica** la spec de checkout ya archivada (sección MODIFIED). Archivado en `openspec/changes/archive/2026-12-02-descuentos/`. Cupones de ejemplo en el seed (`BIENVENIDA10`, `DESCUENTO100`, `VERANO2025` vencido, `PAUSADO15` inactivo).
+- [x] **Fase 2 — Cierre**: pruebas Vitest ligadas a escenarios WHEN/THEN (124 pruebas, 118 escenarios); README con la sección "Evidencia del proceso SDD".
 - [ ] **Fase 3 — Despliegue** (solo el día de entrega): Vercel + Turso.
 
 Actualiza esta lista al terminar cada cambio.
@@ -43,7 +43,7 @@ Actualiza esta lista al terminar cada cambio.
 - Precios en centavos (entero), moneda MXN.
 - Lógica de negocio en `src/lib/<capacidad>/`, probable sin la interfaz; mutaciones con Server Actions.
 - Pruebas en `tests/`, una por escenario de la spec. Usan una base aparte (`test.db`) que se recrea en cada corrida (`tests/helpers/global-setup.ts`).
-- **Cache Components está activo**: un `notFound()` al momento de la petición responde 200. Para un 404 real se usa `src/proxy.ts`, que reescribe a una ruta inexistente (ver el design archivado de `catalogo-productos`). El detalle de producto usa `"use cache"` con la etiqueta `catalogo`; quien edite productos debe llamar a `revalidateTag("catalogo")`.
+- **Cache Components está activo**: un `notFound()` al momento de la petición responde 200. Para un 404 real se usa `src/proxy.ts`, que reescribe a una ruta inexistente (ver el design archivado de `catalogo-productos`). El detalle de producto usa `"use cache"` con la etiqueta `catalogo`; quien edite productos o existencias desde una Server Action debe llamar a `updateTag(CATALOG_CACHE_TAG)` (así lo hacen el checkout y el panel).
 - El equipo trabaja en Windows (PowerShell).
 
 ## Comandos
@@ -54,7 +54,7 @@ npm run dev          # http://localhost:3000
 npm test
 npm run build
 npm run db:migrate   # prisma migrate dev (necesita .env; copia .env.example)
-npm run db:seed      # datos de ejemplo del catálogo (se puede repetir)
+npm run db:seed      # datos de ejemplo del catálogo y cupones (se puede repetir)
 openspec list        # cambios en curso
 openspec validate --all
 ```

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change panel-admin. Update Purpose after archive.
+Define el panel de administración: acceso con contraseña, gestión de productos, variantes y existencias, y el cambio de estado de los pedidos.
 
 ## Requirements
 

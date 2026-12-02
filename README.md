@@ -38,14 +38,67 @@ openspec list
 | 5. Verificar | `/openspec-verify-change` | ¿El código cumple los escenarios? |
 | 6. Archivar | `/openspec-archive-change` | La spec pasa a `openspec/specs/` + commit |
 
-## Plan de cambios
+## Plan de cambios (completado)
 
-1. `catalogo-productos` — productos, categorías, variantes (talla + color), filtros
-2. `inventario` — stock por variante; no vender sin stock
-3. `carrito` — agregar/quitar, cantidades, validar stock
-4. `checkout-pedidos` — datos de envío, pago simulado, estados del pedido
-5. `panel-admin` — gestión de productos y estados de pedidos
-6. `descuentos` — modifica la spec de checkout ya archivada (demuestra un cambio `MODIFIED`)
+| # | Cambio | Qué agrega | Spec viva |
+|---|---|---|---|
+| 1 | `catalogo-productos` | productos, categorías, variantes (talla + color, SKU), filtros | `openspec/specs/catalogo-productos/` |
+| 2 | `inventario` | stock por variante; no vender sin stock (**MODIFIED** del catálogo) | `openspec/specs/inventario/` |
+| 3 | `carrito` | agregar/quitar, cantidades, validar stock | `openspec/specs/carrito/` |
+| 4 | `checkout-pedidos` | datos de envío, pago simulado, estados del pedido | `openspec/specs/checkout-pedidos/` |
+| 5 | `panel-admin` | acceso por contraseña, CRUD de productos, stock y estados de pedidos | `openspec/specs/panel-admin/` |
+| 6 | `descuentos` | cupones; **MODIFIED** de la spec archivada de checkout | `openspec/specs/descuentos/` |
+
+## Probar la tienda
+
+```powershell
+npm run db:migrate   # crea dev.db
+npm run db:seed      # catálogo y cupones de ejemplo
+npm run dev
+```
+
+- Tienda: `/catalogo` → detalle → **Agregar al carrito** → `/carrito` → `/checkout` → pago simulado.
+- Tarjeta de prueba: cualquier número de 16 dígitos se aprueba; `4000 0000 0000 0002` se rechaza.
+- Cupones: `BIENVENIDA10` (10 %), `DESCUENTO100` ($100 desde $500), `VERANO2025` (vencido), `PAUSADO15` (inactivo).
+- Panel: `/admin` con la contraseña de `ADMIN_PASSWORD` (en `.env`).
+
+## Evidencia del proceso SDD
+
+Cada cambio siguió el mismo ciclo y deja rastro en tres lugares:
+
+**1. Specs vivas** (`openspec/specs/`) — la verdad actual del sistema:
+
+| Capacidad | Requisitos | Escenarios WHEN/THEN |
+|---|---:|---:|
+| catalogo-productos | 14 | 33 |
+| inventario | 6 | 19 |
+| carrito | 4 | 17 |
+| checkout-pedidos | 5 | 21 |
+| panel-admin | 4 | 16 |
+| descuentos | 4 | 12 |
+| **Total** | **37** | **118** |
+
+**2. Carpeta de archivo** (`openspec/changes/archive/`) — cada cambio terminado con su `proposal.md`, `design.md`, `tasks.md`, la spec delta y `REVISION.md` (aprobación del equipo antes de programar). Dos cambios modifican specs ya archivadas, que es como evoluciona una spec viva:
+
+- `2026-12-02-inventario/specs/catalogo-productos/spec.md` — `RENAMED` + `MODIFIED`: la variante pasa a identificarse también por sus existencias y el seed carga stock.
+- `2026-12-02-descuentos/specs/checkout-pedidos/spec.md` — `MODIFIED`: "Crear pedido desde el carrito" acepta cupón y el total pasa a ser subtotal − descuento; se conservan los escenarios anteriores y se agregan "Pedido con cupón" y "Cupón no aplicable no crea pedido".
+
+**3. Historial de git** — por cada cambio, tres commits en orden: propuesta → implementación → archivo.
+
+```
+1bbd576 docs(openspec): propuesta del cambio inventario
+45d1a49 feat(inventario): existencias por variante y validación de disponibilidad
+e6a0de1 chore(openspec): archivar el cambio inventario
+```
+
+Ver todo con `git log --oneline`.
+
+**Pruebas ligadas a escenarios**: en `tests/<capacidad>/`, cada `describe` es un `Requirement:` y cada `it` es un `Scenario:` con el mismo nombre que la spec, para rastrear spec → prueba con una búsqueda de texto. `npm test` ejecuta 124 pruebas (los 118 escenarios más pruebas auxiliares de formato y humo).
+
+```powershell
+npm test
+openspec validate --all --strict
+```
 
 ## Estructura
 

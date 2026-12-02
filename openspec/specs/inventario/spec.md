@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change inventario. Update Purpose after archive.
+Define las existencias por variante, cómo se consultan y ajustan, y la regla de no vender piezas sin stock.
 
 ## Requirements
 

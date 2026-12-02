@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change carrito. Update Purpose after archive.
+Define el carrito de compra de cada visitante: agregar, cambiar y quitar piezas de una variante, siempre validado contra las existencias, y el resumen con subtotal.
 
 ## Requirements
 
