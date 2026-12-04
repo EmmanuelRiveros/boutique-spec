@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boutique · Tienda construida con specs (OpenSpec)</title>
+<meta name="description" content="Tienda de ropa construida con desarrollo guiado por specs (OpenSpec): 6 cambios, 37 requisitos, 118 escenarios y 131 pruebas.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c1917;background:#fff;line-height:1.5}
+  a{color:inherit}
+  img{display:block;max-width:100%}
+  .wrap{max-width:72rem;margin:0 auto;padding:0 1.5rem}
+  header{border-bottom:1px solid #e5e5e5}
+  header nav{display:flex;align-items:center;gap:1.5rem;padding:.75rem 0}
+  header .logo{font-size:1.125rem;font-weight:600;text-decoration:none}
+  header .nav-link{font-size:.875rem;text-decoration:none}
+  header .nav-link:hover{text-decoration:underline}
+  header .spacer{flex:1}
+
+  .hero{background:#f5f5f4;border-bottom:1px solid #e5e5e5}
+  .hero .wrap{display:grid;gap:2.5rem;align-items:center;padding-top:4rem;padding-bottom:4rem}
+  .eyebrow{font-size:.875rem;text-transform:uppercase;letter-spacing:.2em;color:#78716c;margin-bottom:1rem}
+  .hero h1{font-size:clamp(2.75rem,6vw,3.75rem);line-height:1.05;font-weight:600;letter-spacing:-.02em}
+  .hero p.lead{margin-top:1.25rem;max-width:28rem;font-size:1.125rem;color:#57534e}
+  .actions{margin-top:2rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem}
+  .btn{display:inline-block;border-radius:999px;padding:.75rem 1.5rem;text-decoration:none;font-weight:500}
+  .btn-dark{background:#1c1917;color:#fff}.btn-dark:hover{background:#44403c}
+  .coupon{border:1px dashed #a8a29e;border-radius:999px;padding:.5rem 1rem;font-size:.875rem}
+  .coupon strong{font-family:ui-monospace,Consolas,monospace}
+  .hero-card{position:relative;max-width:24rem;width:100%;margin:0 auto}
+  .hero-card img{aspect-ratio:3/4;width:100%;border-radius:1rem;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+  .hero-card span{position:absolute;bottom:1rem;left:1rem;background:rgba(255,255,255,.92);border-radius:999px;padding:.4rem 1rem;font-size:.875rem;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+  @media (min-width:768px){.hero .wrap{grid-template-columns:1.1fr 1fr;padding-top:6rem;padding-bottom:6rem}}
+
+  section.block{padding:3.5rem 0 0}
+  h2{font-size:1.5rem;font-weight:600;letter-spacing:-.01em;margin-bottom:1.5rem}
+  .grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+  @media (min-width:768px){.grid4{grid-template-columns:repeat(4,1fr)}}
+  .cat{position:relative;overflow:hidden;border-radius:.75rem;display:block}
+  .cat img{aspect-ratio:1;width:100%;object-fit:cover;transition:transform .3s}
+  .cat:hover img{transform:scale(1.05)}
+  .cat .label{position:absolute;inset:auto 0 0 0;padding:2.5rem 1rem 1rem;background:linear-gradient(to top,rgba(0,0,0,.7),transparent);color:#fff}
+  .cat .label b{display:block;font-size:1.125rem;font-weight:500}
+  .cat .label small{font-size:.875rem;opacity:.85}
+  .row-head{display:flex;justify-content:space-between;align-items:baseline}
+  .row-head a{font-size:.875rem}
+  .prod img{aspect-ratio:3/4;width:100%;border-radius:.5rem}
+  .prod .cat-name{margin-top:.5rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:#737373}
+  .prod .name{font-weight:500}
+  .prod .price{color:#525252}
+  .grid4.products{gap:1.5rem;padding-bottom:4rem}
+
+  .sdd{background:#0a0a0a;color:#f5f5f5}
+  .sdd .wrap{padding-top:4rem;padding-bottom:4rem}
+  .sdd .eyebrow{color:#34d399}
+  .sdd h2{font-size:clamp(1.875rem,4vw,2.25rem);max-width:42rem;margin-bottom:0}
+  .sdd p.intro{margin-top:1rem;max-width:42rem;color:#a3a3a3}
+  .stats{margin-top:2.5rem;display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#262626;border-radius:.75rem;overflow:hidden}
+  @media (min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stats div{background:#171717;padding:1.25rem}
+  .stats dt{font-size:.875rem;color:#a3a3a3}
+  .stats dd{margin-top:.25rem;font-size:2.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+  h3{margin:3.5rem 0 1rem;font-size:1.125rem;font-weight:500}
+  .steps{list-style:none;display:grid;gap:.75rem}
+  @media (min-width:640px){.steps{grid-template-columns:repeat(5,1fr)}}
+  .steps li{border:1px solid #262626;border-radius:.5rem;padding:1rem}
+  .steps .n{font-family:ui-monospace,Consolas,monospace;font-size:.875rem;color:#34d399}
+  .steps b{display:block;margin-top:.25rem;font-weight:500}
+  .steps small{display:block;margin-top:.25rem;font-size:.875rem;color:#a3a3a3}
+  .changes{list-style:none;display:grid;gap:.75rem}
+  @media (min-width:768px){.changes{grid-template-columns:repeat(2,1fr)}}
+  @media (min-width:1024px){.changes{grid-template-columns:repeat(3,1fr)}}
+  .changes li{display:flex;flex-direction:column;background:#171717;border:1px solid #262626;border-radius:.5rem;padding:1.25rem}
+  .changes .top{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+  .changes .top b{font-weight:500}
+  .changes .top b span{font-family:ui-monospace,Consolas,monospace;color:#737373;margin-right:.5rem}
+  .changes code{font-size:.75rem;color:#737373}
+  .changes p{margin-top:.5rem;flex:1;font-size:.875rem;color:#a3a3a3}
+  .changes .meta{margin-top:1rem;font-size:.75rem;color:#737373;flex:none}
+  .changes .mod{margin-top:.5rem;width:fit-content;flex:none;background:rgba(251,191,36,.1);color:#fcd34d;border-radius:.25rem;padding:.25rem .5rem;font-size:.75rem}
+  .links{margin-top:3rem;display:flex;flex-wrap:wrap;gap:1rem}
+  .btn-light{background:#fff;color:#171717}.btn-light:hover{background:#e5e5e5}
+  .btn-outline{border:1px solid #404040}.btn-outline:hover{background:#171717}
+  footer{background:#0a0a0a;color:#737373;font-size:.875rem;border-top:1px solid #262626}
+  footer .wrap{padding-top:1.5rem;padding-bottom:1.5rem}
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="logo" href="#">Boutique</a>
+    <a class="nav-link" href="#categorias">Catálogo</a>
+    <span class="spacer"></span>
+    <a class="nav-link" href="#como-se-construyo">Cómo se construyó</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Nueva temporada</p>
+        <h1>Ropa para todos los días, hecha para durar.</h1>
+        <p class="lead">Lino, seda y mezclilla en tallas CH a XG. Elige tu talla y color, y revisa las existencias al momento.</p>
+        <div class="actions">
+          <a class="btn btn-dark" href="#categorias">Ver el catálogo</a>
+          <p class="coupon">10&nbsp;% en tu primera compra con <strong>BIENVENIDA10</strong></p>
+        </div>
+      </div>
+      <div class="hero-card">
+        <img src="ilustraciones/vestido-camisero-1.svg" alt="Vestido camisero">
+        <span>Vestido camisero · $745.00 MXN</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="categorias">
+    <div class="wrap">
+      <h2>Compra por categoría</h2>
+      <div class="grid4">
+        <a class="cat" href="#novedades"><img src="ilustraciones/bolsa-tejida-1.svg" alt=""><span class="label"><b>Accesorios</b><small>2 productos</small></span></a>
+        <a class="cat" href="#novedades"><img src="ilustraciones/blusa-lino-1.svg" alt=""><span class="label"><b>Blusas</b><small>3 productos</small></span></a>
+        <a class="cat" href="#novedades"><img src="ilustraciones/pantalon-palazzo-1.svg" alt=""><span class="label"><b>Pantalones</b><small>2 productos</small></span></a>
+        <a class="cat" href="#novedades"><img src="ilustraciones/vestido-midi-lino-1.svg" alt=""><span class="label"><b>Vestidos</b><small>2 productos</small></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="novedades">
+    <div class="wrap">
+      <div class="row-head"><h2>Novedades</h2></div>
+      <div class="grid4 products">
+        <div class="prod"><img src="ilustraciones/mascada-seda-1.svg" alt="Mascada de seda"><p class="cat-name">Accesorios</p><p class="name">Mascada de seda</p><p class="price">$250.00 MXN</p></div>
+        <div class="prod"><img src="ilustraciones/bolsa-tejida-1.svg" alt="Bolsa tejida"><p class="cat-name">Accesorios</p><p class="name">Bolsa tejida</p><p class="price">$399.00 MXN</p></div>
+        <div class="prod"><img src="ilustraciones/vestido-camisero-1.svg" alt="Vestido camisero"><p class="cat-name">Vestidos</p><p class="name">Vestido camisero</p><p class="price">$745.00 MXN</p></div>
+        <div class="prod"><img src="ilustraciones/vestido-midi-lino-1.svg" alt="Vestido midi de lino"><p class="cat-name">Vestidos</p><p class="name">Vestido midi de lino</p><p class="price">$890.00 MXN</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sdd" id="como-se-construyo">
+    <div class="wrap">
+      <p class="eyebrow">Cómo se construyó</p>
+      <h2>Desarrollo guiado por specs: nada se programó sin una spec acordada.</h2>
+      <p class="intro">Cada parte de la tienda nació como un cambio de OpenSpec. La spec describe el comportamiento con escenarios WHEN / THEN, el equipo la aprueba, y cada escenario tiene su prueba automática.</p>
+
+      <dl class="stats">
+        <div><dt>cambios archivados</dt><dd>6</dd></div>
+        <div><dt>requisitos</dt><dd>37</dd></div>
+        <div><dt>escenarios WHEN / THEN</dt><dd>118</dd></div>
+        <div><dt>pruebas automáticas</dt><dd>131</dd></div>
+      </dl>
+
+      <h3>El ciclo de cada cambio</h3>
+      <ol class="steps">
+        <li><span class="n">01</span><b>Proponer</b><small>proposal.md, design.md y tasks.md</small></li>
+        <li><span class="n">02</span><b>Especificar</b><small>Requisitos con escenarios WHEN / THEN</small></li>
+        <li><span class="n">03</span><b>Revisar</b><small>El equipo aprueba antes de programar</small></li>
+        <li><span class="n">04</span><b>Implementar</b><small>Una prueba por escenario, luego el código</small></li>
+        <li><span class="n">05</span><b>Archivar</b><small>La spec pasa a openspec/specs/</small></li>
+      </ol>
+
+      <h3>Los seis cambios, en orden</h3>
+      <ol class="changes">
+        <li><div class="top"><b><span>1</span>Catálogo</b><code>catalogo-productos</code></div><p>Categorías, productos y variantes de talla y color con SKU; listado con filtros.</p><small class="meta">14 requisitos · 33 escenarios</small></li>
+        <li><div class="top"><b><span>2</span>Inventario</b><code>inventario</code></div><p>Existencias por variante y la regla de no vender piezas sin stock.</p><small class="meta">6 requisitos · 19 escenarios</small><small class="mod">MODIFIED: cambia la spec archivada de <code>catalogo-productos</code></small></li>
+        <li><div class="top"><b><span>3</span>Carrito</b><code>carrito</code></div><p>Agregar, cambiar y quitar piezas, siempre validado contra las existencias.</p><small class="meta">4 requisitos · 17 escenarios</small></li>
+        <li><div class="top"><b><span>4</span>Checkout y pedidos</b><code>checkout-pedidos</code></div><p>Datos de envío, pedido atómico, pago simulado y estados del pedido.</p><small class="meta">5 requisitos · 21 escenarios</small></li>
+        <li><div class="top"><b><span>5</span>Panel de administración</b><code>panel-admin</code></div><p>Acceso con contraseña, gestión de productos, existencias y pedidos.</p><small class="meta">4 requisitos · 16 escenarios</small></li>
+        <li><div class="top"><b><span>6</span>Descuentos</b><code>descuentos</code></div><p>Cupones de porcentaje y monto fijo aplicados al confirmar el pedido.</p><small class="meta">4 requisitos · 12 escenarios</small><small class="mod">MODIFIED: cambia la spec archivada de <code>checkout-pedidos</code></small></li>
+      </ol>
+
+      <div class="links">
+        <a class="btn btn-light" href="https://github.com/EmmanuelRiveros/boutique-spec" target="_blank" rel="noreferrer">Ver specs y código en GitHub</a>
+        <a class="btn btn-outline" href="https://github.com/EmmanuelRiveros/boutique-spec/tree/main/openspec/changes/archive" target="_blank" rel="noreferrer">Carpeta de cambios archivados</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Boutique · Next.js 16, Prisma 7 y OpenSpec · Versión de presentación de la portada; la tienda completa corre en Vercel.</div></footer>
+</body>
+</html>
