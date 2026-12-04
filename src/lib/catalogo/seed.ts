@@ -105,8 +105,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
 ];
 
+/** Ilustraciones locales en public/ilustraciones/ (ver scripts/generar-ilustraciones.mjs). */
 function imagesFor(slug: string): string[] {
-  return [1, 2].map((n) => `https://picsum.photos/seed/${slug}-${n}/600/800`);
+  return [1, 2].map((n) => `/ilustraciones/${slug}-${n}.svg`);
 }
 
 export function skuFor(prefix: string, size: string, color: string): string {
